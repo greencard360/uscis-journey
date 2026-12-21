@@ -1,0 +1,63 @@
+name: Visa Bulletin Source Refresh
+
+on:
+  schedule:
+    # Every six hours, offset from the top of the hour to reduce queue delays.
+    - cron: "17 0,6,12,18 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-fetch discovered source files even when unchanged"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visa-bulletin-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Discover and archive official sources
+        env:
+          FORCE_REFRESH: ${{ inputs.force || 'false' }}
+        run: python scripts/refresh_sources.py
+
+      - name: Extract source text
+        run: python scripts/extract_sources.py
+
+      - name: Validate pipeline artifacts
+        run: python scripts/validate_artifacts.py
+
+      - name: Commit updated archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No source changes."
+          else
+            git commit -m "chore(data): refresh official Visa Bulletin sources"
+            git push
+          fi
