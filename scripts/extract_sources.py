@@ -16,7 +16,7 @@ def main():
         doc = fitz.open(pdf)
         pages = []
         for n, page in enumerate(doc, 1):
-            pages.append(f"\\n\\n===== PAGE {n} =====\\n" + page.get_text("text", sort=True))
+            pages.append(f"\n\n===== PAGE {n} =====\n" + page.get_text("text", sort=True))
         text = "".join(pages)
         out.write_text(text, encoding="utf-8")
         results.append({"source": str(pdf.relative_to(ROOT)), "extracted": str(out.relative_to(ROOT)),
@@ -25,10 +25,10 @@ def main():
     html = SOURCE_ROOT / "uscis/visabulletininfo.html"
     if html.exists():
         soup = BeautifulSoup(html.read_text(errors="replace"), "html.parser")
-        text = soup.get_text("\\n", strip=True)
+        text = soup.get_text("\n", strip=True)
         (OUT_ROOT / "uscis-visabulletininfo.txt").write_text(text, encoding="utf-8")
         results.append({"source": str(html.relative_to(ROOT)), "extracted": "data/extracted/uscis-visabulletininfo.txt"})
-    (OUT_ROOT / "extraction-index.json").write_text(json.dumps(results, indent=2) + "\\n")
+    (OUT_ROOT / "extraction-index.json").write_text(json.dumps(results, indent=2) + "\n")
     print(f"Extracted {len(results)} source artifacts.")
 
 if __name__ == "__main__":

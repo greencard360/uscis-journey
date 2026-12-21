@@ -97,7 +97,7 @@ def main():
     now = datetime.now(timezone.utc).isoformat()
     index_path = DATA / "source-index.json"
     old = json.loads(index_path.read_text()) if index_path.exists() else {"bulletins": {}, "uscis": {}}
-        dos_error = None
+    dos_error = None
     try:
         dos_page_url, discovered = discover_dos()
     except requests.HTTPError as exc:
