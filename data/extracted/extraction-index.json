@@ -1,0 +1,6 @@
+[
+  {
+    "source": "data/sources/uscis/visabulletininfo.html",
+    "extracted": "data/extracted/uscis-visabulletininfo.txt"
+  }
+]
