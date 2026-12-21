@@ -97,7 +97,14 @@ def main():
     now = datetime.now(timezone.utc).isoformat()
     index_path = DATA / "source-index.json"
     old = json.loads(index_path.read_text()) if index_path.exists() else {"bulletins": {}, "uscis": {}}
-    dos_page_url, discovered = discover_dos()
+        dos_error = None
+    try:
+        dos_page_url, discovered = discover_dos()
+    except requests.HTTPError as exc:
+        if exc.response is None or exc.response.status_code != 403:
+            raise
+        dos_page_url, discovered, dos_error = DOS_URL, {}, "403: automated access blocked"
+        print("::warning::travel.state.gov returned 403. Upload the PDF to data/sources/visa-bulletins/YYYY/YYYY-MM.pdf instead.")
     bulletins = old.get("bulletins", {})
     for month, item in sorted(discovered.items()):
         page_url, pdfs = find_pdf_links(item["archive_page_url"])
@@ -123,14 +130,14 @@ def main():
     uscis_meta = write_source(USCIS_URL, ROOT / uscis_rel, force)
     old["bulletins"] = bulletins
     old["uscis"] = {"page_url": uscis_response.url, "snapshot": uscis_meta, "checked_at": now}
-    old["dos"] = {"archive_url": dos_page_url, "checked_at": now}
+    old["dos"] = {"archive_url": dos_page_url, "checked_at": now, "error": dos_error}
     old["updated_at"] = now
     index_path.parent.mkdir(parents=True, exist_ok=True)
     index_path.write_text(json.dumps(old, indent=2, sort_keys=True) + "\n")
 
     status = {"last_checked_at": now, "dos_bulletins_discovered": len(discovered),
               "latest_discovered_month": max(discovered) if discovered else None,
-              "uscis_page_checked": True, "note": "Source discovery only; cutoff values are not verified/published by this job."}
+              "uscis_page_checked": True, "dos_error": dos_error, "note": "Source discovery only; cutoff values are not verified/published by this job."}
     (DATA / "pipeline-status.json").write_text(json.dumps(status, indent=2) + "\n")
     print(json.dumps(status, indent=2))
 
