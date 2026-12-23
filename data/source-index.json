@@ -2,16 +2,16 @@
   "bulletins": {},
   "dos": {
     "archive_url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html",
-    "checked_at": "2026-12-23T13:17:55.947978+00:00",
+    "checked_at": "2026-12-23T19:09:22.979435+00:00",
     "error": "403: automated access blocked"
   },
-  "updated_at": "2026-12-23T13:17:55.947978+00:00",
+  "updated_at": "2026-12-23T19:09:22.979435+00:00",
   "uscis": {
-    "checked_at": "2026-12-23T13:17:55.947978+00:00",
+    "checked_at": "2026-12-23T19:09:22.979435+00:00",
     "page_url": "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/adjustment-of-status-filing-charts-from-the-visa-bulletin",
     "snapshot": {
       "bytes": 139008,
-      "changed": true,
+      "changed": false,
       "content_type": "text/html; charset=utf-8",
       "path": "data/sources/uscis/visabulletininfo.html",
       "sha256": "4a17464cf6b00b0710216e953c72e191c077bde10b512dbd33acef64091e5b38",
